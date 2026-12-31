@@ -136,24 +136,42 @@ University-Enrollment-Form-Deployment/
 ---
 
 ### Step 2: Connect via SSH & Automate LEMP Setup (`lemp.sh`)
-1. Connect to your running EC2 instance over SSH and switch to the root user:
+1. Connect to your running EC2 instance over SSH and switch to the root user (`sudo -i` gives administrative privileges for installing packages and managing services):
 ```bash
 ssh -i "your-key.pem" ec2-user@<your-ec2-public-ip>
 sudo -i
 ```
 
-2. Create the automated installation script ([lemp.sh](./lemp.sh)), make it executable, and run it:
+2. Create the automated installation script ([lemp.sh](./lemp.sh)) using `vim lemp.sh`, and paste the following contents inside:
 ```bash
-vim lemp.sh
+sudo yum update -y
+sudo yum install -y nginx mariadb105-server php8.6 php8.6-fpm php8.6-mysqlnd
+sudo systemctl start nginx mariadb php-fpm
+sudo systemctl enable --now nginx php-fpm mariadb
+sudo systemctl status nginx php-fpm mariadb
+
+```
+
+   **What each command does:**
+   * `set -e` — Stops the script immediately if any command fails.
+   * `dnf update -y` — Updates all system packages to their latest versions (`-y` auto-confirms prompts). *(Note: on Amazon Linux 2023, `yum` works the same as `dnf`.)*
+   * `dnf install -y nginx mariadb105-server php8.6 php8.6-fpm php8.6-mysqlnd` — Installs the Nginx web server, MariaDB database server, PHP 8.6, PHP-FPM, and the MySQL/MariaDB PDO driver for PHP.
+   * `systemctl enable --now nginx php-fpm mariadb` — Starts all three services immediately and enables them to start automatically on reboot.
+   * `systemctl status ... --no-pager` — Prints the running status of each service without pausing the terminal.
+
+3. Save the file, make it executable, and run it:
+```bash
 chmod +x lemp.sh
 ./lemp.sh
 ```
+   * `chmod +x lemp.sh` grants execute permission so the script can be run directly.
+   * `./lemp.sh` executes the script in the current directory.
 
 ![Running lemp.sh Script](./Images/06.png)
 
-3. Ensure the version-matching PHP MySQL PDO driver (`php8.6-mysqlnd`) is installed and all services are enabled:
+4. If you ever need to install the PHP MySQL PDO driver separately or re-enable the services manually, run:
 ```bash
-dnf install -y php8.6-mysqlnd
+yum install -y php8.6-mysqlnd
 systemctl enable --now nginx php-fpm mariadb
 ```
 
@@ -172,7 +190,7 @@ vim style.css
 vim register.php
 ```
 
-2. Set standard read permissions so Nginx and PHP-FPM can serve the files:
+2. Set standard read permissions (`644` = owner can read/write, group and others can read) so Nginx and PHP-FPM can serve the files:
 ```bash
 chmod 644 /usr/share/nginx/html/index.html /usr/share/nginx/html/style.css /usr/share/nginx/html/register.php
 ```
@@ -185,7 +203,7 @@ chmod 644 /usr/share/nginx/html/index.html /usr/share/nginx/html/style.css /usr/
 ---
 
 ### Step 4: Configure MariaDB & Initialize Database Schema
-1. Open the MariaDB monitor and configure password authentication for `root@localhost`:
+1. Open the MariaDB monitor and configure password authentication for `root@localhost` (replace `'your_db_password'` with `'root'` if you want to match the default in `register.php`):
 ```sql
 mysql
 ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('your_db_password');
@@ -283,7 +301,7 @@ SELECT * FROM students;
 
 | Issue Encountered | Root Cause | Resolution |
 | :--- | :--- | :--- |
-| **`could not find driver` in PHP PDO** | PHP 8.6 CLI/FPM lacked the version-matched MySQL native driver. | Installed `php8.6-mysqlnd` via `dnf` and restarted `php-fpm`. |
+| **`could not find driver` in PHP PDO** | PHP 8.6 CLI/FPM lacked the version-matched MySQL native driver. | Installed `php8.6-mysqlnd` via `yum` and restarted `php-fpm`. |
 | **Nginx 404 on Form Submission** | Form `action="register.php"` did not match the initial filename (`registration.php`). | Renamed the handler to `/usr/share/nginx/html/register.php` with `644` permissions. |
 | **`SQLSTATE[HY000] [1049]` Unknown database** | MariaDB database was created as `studentdata` while PHP referenced `studentdatabase`. | Aligned `$db = 'studentdata'` in `register.php` and verified with a CLI `php -r` PDO check. |
 
