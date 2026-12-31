@@ -51,7 +51,7 @@ A full-stack **University Student Registration** web application deployed on an 
 ## Repository Structure
 
 ```text
-University Enrollment Form/
+University-Enrollment-Form-Deployment/
 ├── University Web/
 │   ├── index.html                 # 4-section student registration form with client validation
 │   ├── register.php               # Server-side validation & MariaDB PDO connector
