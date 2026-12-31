@@ -289,13 +289,6 @@ SELECT * FROM students;
 
 ---
 
-## Future Improvements (Stage 2)
-* **Tier Separation:** Migrate MariaDB off the web EC2 instance onto a dedicated private EC2 instance or **Amazon RDS for MariaDB** inside a private VPC subnet.
-* **Secrets Management:** Move database credentials out of `register.php` into environment variables or **AWS Systems Manager Parameter Store**.
-* **HTTPS Encryption:** Attach a domain name and provision a free TLS certificate using Let's Encrypt (`certbot`) or an Application Load Balancer.
-
----
-
 ## Resource Cleanup
 To avoid ongoing AWS charges after completing testing:
 1. Open the **AWS EC2 Console** → **Instances**.
