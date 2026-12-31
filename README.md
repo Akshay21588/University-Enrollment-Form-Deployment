@@ -78,7 +78,7 @@ University-Enrollment-Form-Deployment/
 │   ├── 19.png
 │   └── 20.png
 ├── lemp.sh                        # Automated Bash setup script for Nginx, PHP, and MariaDB
-└── project_documentation.md
+└── README.md
 ```
 
 ---
