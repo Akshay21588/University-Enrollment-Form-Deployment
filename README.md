@@ -153,11 +153,11 @@ sudo systemctl status nginx php-fpm mariadb
 ```
 
    **What each command does:**
-   * `set -e` — Stops the script immediately if any command fails.
-   * `dnf update -y` — Updates all system packages to their latest versions (`-y` auto-confirms prompts). *(Note: on Amazon Linux 2023, `yum` works the same as `dnf`.)*
-   * `dnf install -y nginx mariadb105-server php8.6 php8.6-fpm php8.6-mysqlnd` — Installs the Nginx web server, MariaDB database server, PHP 8.6, PHP-FPM, and the MySQL/MariaDB PDO driver for PHP.
-   * `systemctl enable --now nginx php-fpm mariadb` — Starts all three services immediately and enables them to start automatically on reboot.
-   * `systemctl status ... --no-pager` — Prints the running status of each service without pausing the terminal.
+   * `sudo yum update -y` — Updates all system packages to their latest versions (`-y` auto-confirms prompts).
+   * `sudo yum install -y nginx mariadb105-server php8.6 php8.6-fpm php8.6-mysqlnd` — Installs the Nginx web server, MariaDB database server, PHP 8.6, PHP-FPM, and the MySQL/MariaDB PDO driver for PHP.
+   * `sudo systemctl start nginx mariadb php-fpm` — Starts all three services immediately.
+   * `sudo systemctl enable --now nginx php-fpm mariadb` — Ensures all three services are running and enabled to start automatically on reboot.
+   * `sudo systemctl status nginx php-fpm mariadb` — Prints the running status of each service to verify they are active.
 
 3. Save the file, make it executable, and run it:
 ```bash
