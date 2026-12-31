@@ -76,8 +76,7 @@ University-Enrollment-Form-Deployment/
 │   ├── 17.png
 │   ├── 18.png
 │   ├── 19.png
-│   ├── 20.png
-│   └── 21.png
+│   └── 20.png
 ├── lemp.sh                        # Automated Bash setup script for Nginx, PHP, and MariaDB
 └── project_documentation.md
 ```
@@ -118,21 +117,21 @@ University-Enrollment-Form-Deployment/
    * **Instance Type:** `t3.micro`
 
 ![Select Amazon Linux 2023 AMI](./Images/02.png)
-![Instance Type and Storage Summary](./Images/03.png)
+
 
 3. Select or create a **Key Pair** for SSH login and configure the **Security Group** inbound rules:
    * **SSH (`22`):** Allow from your IP (or `0.0.0.0/0` for lab testing)
    * **HTTP (`80`):** Allow from `0.0.0.0/0`
 
-![Key Pair and Security Group Settings](./Images/04.png)
+![Key Pair and Security Group Settings](./Images/03.png)
 
 4. Review the summary panel (`Name: project`, `t3.micro`, `8 GiB` gp3 storage) and click **Launch instance**.
 
-![Final EC2 Launch Summary](./Images/05.png)
+![Final EC2 Launch Summary](./Images/04.png)
 
 5. Copy the assigned **Public IPv4 address** from the EC2 instance details panel to access the web application in the browser:
 
-![Copied EC2 Public IPv4 Address](./Images/06.png)
+![Copied EC2 Public IPv4 Address](./Images/05.png)
 
 ---
 
@@ -150,7 +149,7 @@ chmod +x lemp.sh
 ./lemp.sh
 ```
 
-![Running lemp.sh Script](./Images/07.png)
+![Running lemp.sh Script](./Images/06.png)
 
 3. Ensure the version-matching PHP MySQL PDO driver (`php8.6-mysqlnd`) is installed and all services are enabled:
 ```bash
@@ -160,7 +159,7 @@ systemctl enable --now nginx php-fpm mariadb
 
 *Verification:* Confirm `Complete!` appears in the package manager output alongside systemd symlinks for `nginx.service` and `mariadb.service`.
 
-![LEMP Package Installation Complete](./Images/08.png)
+![LEMP Package Installation Complete](./Images/07.png)
 
 ---
 
@@ -180,7 +179,7 @@ chmod 644 /usr/share/nginx/html/index.html /usr/share/nginx/html/style.css /usr/
 
 *Verification:* List the directory contents (`ls`) to verify `index.html`, `style.css`, and `register.php` exist directly inside `/usr/share/nginx/html/`.
 
-![Initial Web Root Files](./Images/09.png)
+![Initial Web Root Files](./Images/08.png)
 
 
 ---
@@ -194,7 +193,7 @@ FLUSH PRIVILEGES;
 EXIT;
 ```
 
-![MariaDB User Authentication Setup](./Images/10.png)
+![MariaDB User Authentication Setup](./Images/09.png)
 
 2. Log back into MariaDB (`mysql -u root -p`) and create the `studentdata` database:
 ```sql
@@ -203,7 +202,7 @@ CREATE DATABASE IF NOT EXISTS studentdata;
 USE studentdata;
 ```
 
-![Creating studentdata Database in MariaDB](./Images/11.png)
+![Creating studentdata Database in MariaDB](./Images/10.png)
 
 3. Create the `students` table with all 19 columns and inspect the schema (`SHOW TABLES;` and `DESC students;`):
 ```sql
@@ -233,8 +232,8 @@ SHOW TABLES;
 DESC students;
 ```
 
-![Creating students Table in MariaDB](./Images/12.png)
-![Verifying students Table Schema](./Images/13.png)
+![Creating students Table in MariaDB](./Images/11.png)
+![Verifying students Table Schema](./Images/12.png)
 
 *(Security Note: Before pushing `register.php` to a public GitHub repository, replace any real database password with a placeholder and consider using a dedicated least-privilege database user instead of `root` in production.)*
 
@@ -253,18 +252,18 @@ systemctl restart nginx php-fpm mariadb
 ### 1. Empty Student Registration Form (`index.html`)
 Accessing `http://<your-ec2-public-ip>/` renders the responsive 4-section registration interface served by Nginx:
 
-![Empty Student Registration Form](./Images/14.png)
+![Empty Student Registration Form](./Images/13.png)
 
 ### 2. Populated Form Sections (Client-Side Validation Active)
 Filling out Personal Details, Program & Department, Previous Qualification, and Guardian & Residential Address with `+91` phone prefixes and numeric constraints:
 
-![Populated Form Sections 1 to 3](./Images/15.png)
-![Populated Form Section 4 and Submit](./Images/16.png)
+![Populated Form Sections 1 to 3](./Images/14.png)
+![Populated Form Section 4 and Submit](./Images/15.png)
 
 ### 3. Enrollment Confirmation Receipt (`register.php`)
 Upon submission, `register.php` inserts the student record into MariaDB and displays an instant confirmation receipt with auto-generated ID `#UNI-1`:
 
-![Registration Confirmation Receipt](./Images/17.png)
+![Registration Confirmation Receipt](./Images/16.png)
 
 
 ### 4. Persisted Records in MariaDB (`studentdata.students`)
@@ -274,9 +273,9 @@ USE studentdata;
 SELECT * FROM students;
 ```
 
-![MariaDB Query Session and Output](./Images/18.png)
-![MariaDB SELECT Result Table](./Images/19.png)
-![Full Table Verification in MariaDB](./Images/20.png)
+![MariaDB Query Session and Output](./Images/17.png)
+![MariaDB SELECT Result Table](./Images/18.png)
+![Full Table Verification in MariaDB](./Images/19.png)
 
 ---
 
@@ -303,4 +302,4 @@ To avoid ongoing AWS charges after completing testing:
 2. Select the `project` instance → **Instance state** → **Terminate instance**.
 
 
-![Resource Cleanup](./Images/21.png)
+![Resource Cleanup](./Images/20.png)
